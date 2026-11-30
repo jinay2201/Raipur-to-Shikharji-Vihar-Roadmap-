@@ -19,16 +19,93 @@ button{border:0;border-radius:6px;background:#173b5e;color:#fff;padding:8px 11px
 th{position:sticky;top:0;background:#eaf0f5;color:#23374a;z-index:2;text-align:left}th,td{padding:7px 8px;border-bottom:1px solid #e4e9ee;border-right:1px solid #e4e9ee;vertical-align:top}th:last-child,td:last-child{border-right:0}
 th:nth-child(1){width:48%}th:nth-child(2){width:82px}td input,td textarea{width:100%;border:1px solid #d7dfe7;border-radius:4px;padding:6px 5px;font:inherit;min-width:0;resize:vertical;line-height:1.35}td textarea{min-height:62px}td input:focus{outline:2px solid #8bb8e8;border-color:#4c8dcc}
 td.route{font-weight:700;text-align:left;white-space:normal;line-height:1.35}
-.legend{background:#fff;padding:9px 11px;border-radius:7px;box-shadow:0 1px 6px #0003;line-height:1.7;font-size:12px}.legend b{display:block;margin-bottom:2px}.swatch{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px;border-radius:5px}
+.legend{background:#fff;padding:30px 14px 9px;border-radius:7px;box-shadow:0 1px 6px #0003;line-height:1.7;font-size:12px}.legend b{display:block;margin-bottom:2px}.swatch{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px;border-radius:5px}
 .stop-icon{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;border:2px solid #fff;box-shadow:0 1px 5px #0008}.stop-icon.start{background:var(--green)}.stop-icon.mid{background:var(--orange)}.stop-icon.end{background:var(--red)}
 .stop-dot{border:1.5px solid #fff;border-radius:50%;box-shadow:0 1px 4px #0009}
 .stop-popup{font:13px/1.45 Arial,sans-serif;min-width:245px;max-width:350px;color:#202a34}.popup-title{font-size:16px;font-weight:700;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #e2e7ec}.popup-row{margin:4px 0;overflow-wrap:anywhere}.popup-row b{color:#263b50}
 .map-control-note{font-size:11px;color:#526273;margin-top:4px}
+/* Keep Leaflet's control corner in its normal bottom-left position.
+   Center only the road-category legend itself, not the whole control stack. */
+.leaflet-bottom.leaflet-left{left:0;transform:none;width:auto;max-width:none}
+.leaflet-bottom.leaflet-left .legend{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;min-width:225px;max-width:calc(100vw - 32px)}
+.legend-toggle{position:absolute;left:50%;right:auto;top:4px;transform:translateX(-50%);width:34px;height:25px;padding:0;border-radius:5px;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#eef3f7;color:#173b5e;border:1px solid #b8c7d5}
+.legend.legend-collapsed{padding:7px 12px 7px;min-width:150px;text-align:center}
+.legend.legend-collapsed .legend-toggle{top:50%;left:auto;right:5px;transform:translateY(-50%);width:26px;height:26px}
+.legend.legend-collapsed b{margin:0;padding-right:25px}
+/* Collapsible map/table controls */
+.layout.table-hidden{grid-template-columns:minmax(0,1fr)}
+.layout.table-hidden .table-panel{display:none}
+.map-panel{position:relative}
+.panel-toggle{position:absolute;z-index:1000;top:50%;right:-1px;transform:translateY(-50%);border-radius:7px 0 0 7px;padding:12px 8px;font-size:17px;box-shadow:0 1px 5px #0004}
+.table-panel{position:relative}
+.table-toggle{position:absolute;left:-33px;top:50%;transform:translateY(-50%);z-index:1001;border-radius:7px 0 0 7px;padding:12px 8px;font-size:17px;box-shadow:0 1px 5px #0004}
+.legend{position:relative;padding-top:30px}
+.legend-toggle{position:absolute;right:7px;top:5px;padding:3px 8px;font-size:16px;line-height:1.2;background:#eaf0f5;color:#20364a;border:1px solid #cbd5df}
+.legend.legend-collapsed{padding:7px 34px 7px 10px}
+.legend.legend-collapsed>*:not(.legend-toggle){display:none}
+.layers-toggle-control{background:#fff;border-radius:6px;box-shadow:0 1px 6px #0004;padding:3px}
+.layers-toggle-control button{background:#fff;color:#20364a;border:1px solid #d5dde5;padding:5px 9px;font-size:16px}
+
+.layers-toggle-control .leaflet-control-layers{margin:0!important;box-shadow:none!important;border:0!important}
+@media(max-width:900px){.table-toggle{left:auto;right:8px;top:8px;transform:none;border-radius:6px}.layout.table-hidden .table-panel{display:none}}
 @media(max-width:900px){html,body{height:auto}.layout{height:auto;grid-template-columns:1fr;min-height:0}.map-panel{height:62vh;min-height:430px}.table-panel{height:70vh;min-height:500px}}
+
+/* FIX: road legend positioned relative to the full map width, not the small
+   Leaflet control footprint. Keep it centered and fully within map bounds. */
+#map .leaflet-bottom.leaflet-left{
+  left:0!important; right:0!important; bottom:0!important; top:auto!important;
+  width:100%!important; height:0!important; max-width:100%!important;
+  transform:none!important; margin:0!important; pointer-events:none!important;
+}
+#map .leaflet-bottom.leaflet-left .legend{
+  position:absolute!important; left:50%!important; right:auto!important;
+  bottom:12px!important; top:auto!important;
+  transform:translateX(-50%)!important; margin:0!important;
+  width:max-content!important; min-width:225px!important;
+  max-width:calc(100% - 24px)!important; box-sizing:border-box!important;
+  pointer-events:auto!important;
+}
+#map .leaflet-bottom.leaflet-left .legend.legend-collapsed{
+  width:max-content!important; min-width:150px!important;
+  max-width:calc(100% - 24px)!important;
+}
+
+/* Restore the original bottom-left Leaflet legend location.
+   Only style the legend contents; do not reposition the Leaflet corner container. */
+#map .leaflet-bottom.leaflet-left{
+  position:absolute!important;
+  left:0!important; bottom:0!important; right:auto!important; top:auto!important;
+  width:auto!important; height:auto!important; max-width:none!important;
+  transform:none!important; margin:0!important; pointer-events:auto!important;
+}
+#map .leaflet-bottom.leaflet-left .legend{
+  position:relative!important;
+  left:auto!important; right:auto!important; top:auto!important; bottom:auto!important;
+  transform:none!important;
+  margin:0 0 12px 12px!important;
+  padding:30px 14px 9px!important;
+  width:auto!important; min-width:0!important; max-width:calc(100vw - 40px)!important;
+  box-sizing:border-box!important;
+}
+#map .leaflet-bottom.leaflet-left .legend-toggle{
+  position:absolute!important;
+  left:50%!important; right:auto!important; top:4px!important; bottom:auto!important;
+  transform:translateX(-50%)!important;
+}
+#map .leaflet-bottom.leaflet-left .legend.legend-collapsed{
+  position:relative!important;
+  margin:0 0 12px 12px!important;
+  padding:7px 34px 7px 10px!important;
+  min-width:0!important; width:auto!important;
+}
+#map .leaflet-bottom.leaflet-left .legend.legend-collapsed .legend-toggle{
+  left:auto!important; right:7px!important; top:5px!important;
+  transform:none!important;
+}
 </style>
 </head><body>
 <header><div><h1>Raipur to Shri Sammed Shikharji (Parasnath)</h1><div class="sub">Click a numbered circle for details and its supplied Google Maps link • Satellite, place labels, roads and administrative boundaries • Stop-wise route table</div></div><div class="sub">69 stops · 68 route segments</div></header>
-<div class="layout"><section class="map-panel"><div id="map"></div></section><section class="table-panel"><div class="table-head"><h2>Route-wise Details</h2><p>Road details show named highway numbers and their total estimated distance between consecutive stops.</p><div class="map-control-note">Highway numbers are shown individually (for example NH 53 or SH 4); Village/Local and Unverified remain separate categories.</div></div>
+<div class="layout"><section class="map-panel"><div id="map"></div><button id="tableToggle" class="panel-toggle" title="Hide route-wise details" aria-label="Hide route-wise details">›</button></section><section class="table-panel"><button id="tableToggleInside" class="table-toggle" title="Hide route-wise details" aria-label="Hide route-wise details">›</button><div class="table-head"><h2>Route-wise Details</h2><p>Road details show named highway numbers and their total estimated distance between consecutive stops.</p><div class="map-control-note">Highway numbers are shown individually (for example NH 53 or SH 4); Village/Local and Unverified remain separate categories.</div></div>
 <div class="table-tools"><span style="font-size:12px;color:#435466">Road-category distances are OSM-derived estimates. Your edits save in this browser.</span><button onclick="downloadCSV()">Download CSV</button></div>
 <div class="table-scroll"><table id="routeTable"><thead><tr><th>Route / Places</th><th>Route distance (km)</th><th>Highway name / category and distance</th></tr></thead><tbody></tbody></table></div></section></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -48,7 +125,7 @@ if(L.esri && L.esri.dynamicMapLayer){
   indiaAdmin=L.esri.dynamicMapLayer({url:'https://livingatlas.esri.in/server/rest/services/LivingAtlas/IND_AdminBoundary/MapServer',layers:[1],opacity:.72,useCors:true});
   indiaAdmin.addTo(map);
 }
-L.control.layers({'Satellite imagery':satellite,'Street map':streets,'Topographic map':topo},{'Nearby place names + state labels':placeLabels,'Roads and highway references':roadReference,'India state + district boundaries':indiaAdmin},{collapsed:false}).addTo(map);
+const layerControl=L.control.layers({'Satellite imagery':satellite,'Street map':streets,'Topographic map':topo},{'Nearby place names + state labels':placeLabels,'Roads and highway references':roadReference,'India state + district boundaries':indiaAdmin},{collapsed:false}).addTo(map);
 
 // Draw road-category linework from the classified KML.
 const roadBounds=[];
@@ -65,7 +142,7 @@ function renderStopPopup(s){
  return `<div class="stop-popup"><div class="popup-title">${s.number} - ${esc(s.name)}</div>
  ${popupRow('Stop No.',s.number)}
  ${popupRow('Population',d.population)}${popupRow('Population Source',d.population_source)}${popupRow('Contact Details',d.contact)}
- ${popupRow('Survey Distance from Previous Stop',d.survey_distance_km?d.survey_distance_km+' km':'')}${popupRow('Survey Notes',d.notes)}
+ ${popupRow('Survey Notes',d.notes)}
  <div class="popup-row"><a href="${esc(d.google_maps_url)}" target="_blank" rel="noopener noreferrer">Open Google Maps link</a></div></div>`;
 }
 
@@ -90,9 +167,19 @@ if(bounds.length){const all=bounds.concat(roadBounds);map.fitBounds(all,{padding
 updateZoomLayers();
 
 const legend=L.control({position:'bottomleft'});
-legend.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<b>Road category</b>'+[
+legend.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<b>Road category</b><button class="legend-toggle" type="button" aria-label="Collapse road category legend" title="Collapse/expand legend">⌄</button>'+[
  ['#D94841','National Highway (NH)'],['#E6A23C','State Highway (SH)'],['#8E63B5','Major District Road (MDR)'],['#269B65','Village / local road'],['#858585','Unverified road']
 ].map(x=>`<div><i class="swatch" style="background:${x[0]}"></i>${x[1]}</div>`).join('')+'<hr style="border:0;border-top:1px solid #ddd"><div>🟢 Start: 0</div><div>🟠 Intermediate stops: 1–67</div><div>🔴 Destination: 68</div>';return d;};legend.addTo(map);
+// Accessible collapse/expand controls for the route panel, legend and map layers.
+function bindCollapseControls(){
+ const layout=document.querySelector('.layout'),mapPanel=document.querySelector('.map-panel');
+ const toggleTable=hidden=>{layout.classList.toggle('table-hidden',hidden);const glyph=hidden?'❯':'❮';['tableToggle','tableToggleInside'].forEach(id=>{const b=document.getElementById(id);b.textContent=glyph;b.title=hidden?'Show route-wise details':'Hide route-wise details';b.setAttribute('aria-label',b.title);});setTimeout(()=>map.invalidateSize(),80);};
+ document.getElementById('tableToggle').addEventListener('click',()=>toggleTable(!layout.classList.contains('table-hidden')));
+ document.getElementById('tableToggleInside').addEventListener('click',()=>toggleTable(true));
+ legend.getContainer().querySelector('.legend-toggle').addEventListener('click',e=>{const box=legend.getContainer();box.classList.toggle('legend-collapsed');const collapsed=box.classList.contains('legend-collapsed');e.currentTarget.textContent=collapsed?'▼':'▲';e.currentTarget.title=collapsed?'Expand road category legend':'Collapse road category legend';e.currentTarget.setAttribute('aria-label',e.currentTarget.title);});
+
+}
+bindCollapseControls();
 
 // Build the 68 consecutive route rows. Highway details are prefilled from
 // the ordered OSM road-audit samples. The route-distance column is kept
